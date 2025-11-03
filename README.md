@@ -10,7 +10,7 @@ A decentralized web application built on Ethereum that enables manufacturers to 
 In an era of rampant counterfeiting, **Product Authenticity Verifier** leverages Ethereum smart contracts to create immutable digital twins for physical products. Manufacturers can mint "editions" of luxury goods (e.g., watches, art, sneakers), assign them unique IDs, and track ownership via blockchain. Buyers can verify authenticity in seconds, ensuring transparency and trust.
 
 - **Why Blockchain?** Immutable, decentralized ledger prevents forgery—once issued, a product's history can't be altered.
-- **Demo Contract:** Deployed on Ethereum at [0xfE58768b9fAa5222387c9C9321F8E59916c3fFB1](https://etherscan.io/address/0xfE58768b9fAa5222387c9C9321F8E59916c3fFB1).
+- **Demo Contract:** Deployed on Ethereum at [0xfE58768b9fAa5222387c9C9321F8E59916c3fFB1](https://sepolia.etherscan.io/address/0xfe58768b9faa5222387c9c9321f8e59916c3ffb1).
 
 ## ✨ Features
 
