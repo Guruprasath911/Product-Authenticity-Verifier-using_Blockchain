@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction History - Product Authenticity Verifier</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.7.0/dist/web3.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #0d6efd;
+      --secondary-color: #6c757d;
+      --success-color: #198754;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #212529;
+      --border-radius: 0.5rem;
+    }
+    body {
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding-top: 80px;
+    }
+    .navbar {
+      background-color: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .navbar-brand {
+      font-weight: bold;
+      color: var(--primary-color) !important;
+    }
+    .nav-link {
+      color: var(--secondary-color) !important;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary-color) !important;
+    }
+    .container {
+      max-width: 900px;
+    }
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--dark-text);
+    }
+    .page-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .page-header p {
+      color: var(--secondary-color);
+      font-size: 1.1rem;
+    }
+    .alert {
+      border-radius: var(--border-radius);
+      border: none;
+      font-weight: 500;
+    }
+    .alert-success {
+      background-color: #d1e7dd;
+      color: var(--success-color);
+    }
+    .alert-danger {
+      background-color: #f8d7da;
+      color: var(--danger-color);
+    }
+    .table {
+      background-color: white;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .table thead th {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    .table tbody td {
+      vertical-align: middle;
+      border-color: #dee2e6;
+    }
+    .table-hover tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+    .btn {
+      border-radius: var(--border-radius);
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+    }
+    .btn-link {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+    }
+    .footer-nav {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #dee2e6;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-shield-check me-2"></i>Product Authenticity Verifier</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="issue.html">Issue Product</a></li>
+          <li class="nav-item"><a class="nav-link" href="transfer.html">Transfer</a></li>
+          <li class="nav-item"><a class="nav-link active" href="history.html">History</a></li>
+          <li class="nav-item"><a class="nav-link" href="verify.html">Verify</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1><i class="bi bi-clock-history me-2"></i>Transaction History</h1>
+      <p>View all issued and transferred products on the blockchain</p>
+    </div>
+    
+    <div class="alert alert-info d-flex align-items-center">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      <div>Connected to MetaMask</div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th><i class="bi bi-tag me-1"></i>Type</th>
+            <th><i class="bi bi-hash me-1"></i>Product ID</th>
+            <th><i class="bi bi-info-circle me-1"></i>Details</th>
+            <th><i class="bi bi-arrow-left-circle me-1"></i>From</th>
+            <th><i class="bi bi-arrow-right-circle me-1"></i>To</th>
+            <th><i class="bi bi-blockquote-left me-1"></i>Block #</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable">
+          <!-- Dynamic content -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-nav text-center">
+      <a href="issue.html" class="btn btn-outline-primary me-2"><i class="bi bi-plus-circle me-1"></i>Issue Product</a>
+      <a href="transfer.html" class="btn btn-outline-primary me-2"><i class="bi bi-arrow-right me-1"></i>Transfer</a>
+      <a href="verify.html" class="btn btn-outline-primary"><i class="bi bi-check-circle me-1"></i>Verify</a>
+    </div>
+  </div>
+
+  <script>
+    const contractABI = [
+      {
+        "anonymous": false,
+        "inputs": [
+          {"indexed": false,"internalType": "string","name": "productID","type": "string"},
+          {"indexed": false,"internalType": "string","name": "name","type": "string"},
+          {"indexed": false,"internalType": "uint256","name": "editionSize","type": "uint256"},
+          {"indexed": false,"internalType": "uint256","name": "editionNumber","type": "uint256"},
+          {"indexed": false,"internalType": "address","name": "owner","type": "address"}
+        ],
+        "name": "ProductIssued",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {"indexed": false,"internalType": "string","name": "productID","type": "string"},
+          {"indexed": false,"internalType": "address","name": "from","type": "address"},
+          {"indexed": false,"internalType": "address","name": "to","type": "address"}
+        ],
+        "name": "ProductTransferred",
+        "type": "event"
+      }
+    ];
+    const contractAddress = "0xfE58768b9fAa5222387c9C9321F8E59916c3fFB1";
+
+    let web3, contract, accounts;
+
+    async function init() {
+      if (typeof window.ethereum !== 'undefined') {
+        web3 = new Web3(window.ethereum);
+        try {
+          await window.ethereum.request({ method: 'eth_requestAccounts' });
+          accounts = await web3.eth.getAccounts();
+          contract = new web3.eth.Contract(contractABI, contractAddress);
+          loadHistory();
+        } catch (error) {
+          showError("Error connecting to MetaMask: " + error.message);
+        }
+      } else {
+        showError("Please install MetaMask!");
+      }
+    }
+
+    function showError(message) {
+      const alertDiv = document.querySelector('.alert');
+      alertDiv.className = 'alert alert-danger d-flex align-items-center';
+      alertDiv.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i><div>' + message + '</div>';
+    }
+
+    async function loadHistory() {
+      const table = document.getElementById("historyTable");
+
+      // Fetch past ProductIssued events
+      const issuedEvents = await contract.getPastEvents("ProductIssued", {
+        fromBlock: 0,
+        toBlock: "latest"
+      });
+
+      issuedEvents.forEach(ev => {
+        const { productID, name, editionSize, editionNumber, owner } = ev.returnValues;
+        const row = `<tr>
+          <td><span class="badge bg-success">Issued</span></td>
+          <td><code>${productID}</code></td>
+          <td><strong>${name}</strong><br><small class="text-muted">Edition ${editionNumber}/${editionSize}</small></td>
+          <td>-</td>
+          <td><code>${owner}</code></td>
+          <td><code>${ev.blockNumber}</code></td>
+        </tr>`;
+        table.innerHTML += row;
+      });
+
+      // Fetch past ProductTransferred events
+      const transferredEvents = await contract.getPastEvents("ProductTransferred", {
+        fromBlock: 0,
+        toBlock: "latest"
+      });
+
+      transferredEvents.forEach(ev => {
+        const { productID, from, to } = ev.returnValues;
+        const row = `<tr>
+          <td><span class="badge bg-primary">Transferred</span></td>
+          <td><code>${productID}</code></td>
+          <td>-</td>
+          <td><code>${from}</code></td>
+          <td><code>${to}</code></td>
+          <td><code>${ev.blockNumber}</code></td>
+        </tr>`;
+        table.innerHTML += row;
+      });
+    }
+
+    window.addEventListener('load', init);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
